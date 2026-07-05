@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetic Retinopathy Detection & Screening System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation / Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>RetinaScan <span class="ai-badge">AI</span></h1>
+                    <p class="subtitle">Diabetic Retinopathy Screening Portal</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">ViT Model Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+            <div class="dashboard-grid">
+                
+                <!-- Left Column: Upload & Control Panel -->
+                <section class="panel-card upload-panel">
+                    <div class="panel-header">
+                        <span class="step-num">1</span>
+                        <h2>Retinal Image Upload</h2>
+                    </div>
+                    
+                    <div class="upload-container" id="drop-zone">
+                        <input type="file" id="file-input" accept="image/*" class="file-input-hidden">
+                        
+                        <!-- Upload Placeholder State -->
+                        <div class="upload-placeholder" id="upload-placeholder">
+                            <div class="upload-icon-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <h3>Drag & drop retinal image</h3>
+                            <p>or <span class="browse-link">browse local files</span></p>
+                            <span class="file-limits">Supports JPG, PNG, WEBP, BMP up to 16MB</span>
+                        </div>
+
+                        <!-- Image Preview State (Hidden by default) -->
+                        <div class="preview-container hidden" id="preview-container">
+                            <img id="image-preview" src="" alt="Retinal scan preview">
+                            
+                            <!-- Scanner Laser Overlay -->
+                            <div class="scanner-laser hidden" id="scanner-laser"></div>
+                            
+                            <button class="btn-remove-img" id="btn-remove-img" title="Remove image">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Button Container -->
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="btn-analyze" disabled>
+                            <span class="btn-text">Run Diagnostic Scan</span>
+                            <div class="spinner hidden" id="btn-spinner"></div>
+                        </button>
+                    </div>
+
+                    <!-- Error Alert Box -->
+                    <div class="alert-box alert-error hidden" id="error-alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+                            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span class="alert-message" id="error-message">Invalid file. Please try again.</span>
+                    </div>
+                </section>
+
+                <!-- Right Column: Results & Analytics Panel -->
+                <section class="panel-card results-panel" id="results-panel">
+                    
+                    <!-- Awaiting Scan Placeholder State -->
+                    <div class="results-placeholder" id="results-placeholder">
+                        <div class="stethoscope-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.8 2.3A10.4 10.4 0 0 0 2 10a10.4 10.4 0 0 0 10 10h1v-4"></path>
+                                <path d="M12 16a4 4 0 0 0 4-4V5a3 3 0 0 0-6 0v7a4 4 0 0 0 4 4Z"></path>
+                                <path d="M16 8h4"></path>
+                                <path d="M3 10a9 9 0 0 0 18 0"></path>
+                            </svg>
+                        </div>
+                        <h3>Awaiting analysis...</h3>
+                        <p>Upload a retinal fundus photograph and click "Run Diagnostic Scan" to perform Vision Transformer classification.</p>
+                    </div>
+
+                    <!-- Diagnosis Active Output (Hidden by default) -->
+                    <div class="results-content hidden" id="results-content">
+                        
+                        <!-- The Pattern Matching Card will be moved to the bottom -->
+
+                        <div class="panel-header">
+                            <span class="step-num">2</span>
+                            <h2>Clinical Diagnostics</h2>
+                        </div>
+                        <!-- Diagnosis Primary Badge & Score Card -->
+                        <div class="diagnostic-card">
+                            <div class="diagnosis-top-row">
+                                <div class="diagnosis-label-group">
+                                    <span class="meta-label">Detection Classification</span>
+                                    <h3 class="diagnosis-result-value" id="diagnosis-label">Mild Diabetic Retinopathy</h3>
+                                </div>
+                                <div class="severity-badge" id="severity-badge" style="background-color: rgb(245, 158, 11);">
+                                    <span id="severity-text">MILD</span>
+                                </div>
+                            </div>
+                            
+                            <div class="confidence-container">
+                                <div class="confidence-header">
+                                    <span>AI Prediction Confidence</span>
+                                    <span class="confidence-num" id="confidence-percentage">92.4%</span>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill" id="confidence-bar" style="width: 92.4%; background-color: rgb(245, 158, 11);"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Class Probability Distribution Breakdown -->
+                        <div class="probability-distribution">
+                            <h4>Probability Breakdown</h4>
+                            
+                            <div class="prob-row">
+                                <div class="prob-label">Normal</div>
+                                <div class="prob-bar-container">
+                                    <div class="prob-bar-fill bg-success" id="prob-bar-normal" style="width: 5%"></div>
+                                </div>
+                                <div class="prob-percentage" id="prob-num-normal">5.0%</div>
+                            </div>
+
+                            <div class="prob-row">
+                                <div class="prob-label">Mild DR</div>
+                                <div class="prob-bar-container">
+                                    <div class="prob-bar-fill bg-warning" id="prob-bar-mild" style="width: 92%"></div>
+                                </div>
+                                <div class="prob-percentage" id="prob-num-mild">92.0%</div>
+                            </div>
+
+                            <div class="prob-row">
+                                <div class="prob-label">Severe DR</div>
+                                <div class="prob-bar-container">
+                                    <div class="prob-bar-fill bg-danger" id="prob-bar-severe" style="width: 3%"></div>
+                                </div>
+                                <div class="prob-percentage" id="prob-num-severe">3.0%</div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Assessment and Suggestions -->
+                        <div class="medical-recommendations">
+                            <div class="rec-section-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rec-icon">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <h4>Medical Recommendation & Support</h4>
+                            </div>
+                            
+                            <p class="clinical-desc" id="clinical-desc">
+                                Early signs of diabetic retinopathy (such as microaneurysms) are detected.
+                            </p>
+                            
+                            <div class="suggestions-list-box">
+                                <h5>Recommended Action Plan:</h5>
+                                <ul class="suggestions-list" id="suggestions-list">
+                                    <li>Schedule a detailed follow-up evaluation with an ophthalmologist.</li>
+                                    <li>Implement stricter monitoring of blood glucose levels.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </section>
+            </div>
+
+            <!-- Pattern Matching Section (Separate from Clinical Diagnostics) -->
+            <div class="matching-section hidden" id="matching-section" style="margin-top: 32px;">
+                <div class="matching-card">
+                    <div class="copy-icon-wrapper" title="Copy results">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </div>
+
+                    <div class="matching-text-content" style="margin-bottom: 24px;">
+                        <div class="matching-prediction" style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">Prediction: <span id="match-pred-text">Mild DR</span></div>
+                        <div class="matching-score">Similarity Score: <span id="match-score-text">93%</span></div>
+                    </div>
+                    
+                    <div class="matching-images-row">
+                        <div class="matching-col">
+                            <div class="matching-col-title">Uploaded Image</div>
+                            <div class="img-placeholder" id="match-img-upload">[image]</div>
+                        </div>
+                        <div class="matching-col">
+                            <div class="matching-col-title">Matched Image</div>
+                            <div class="img-placeholder" id="match-img-matched">[image]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer / Disclaimer -->
+        <footer class="app-footer">
+            <div class="disclaimer-container">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="disclaimer-icon">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <p><strong>Clinical Disclaimer:</strong> This web application uses an artificial intelligence deep learning model (Vision Transformer) trained for diabetic retinopathy screening. It is designed to assist in screening workflows and does not replace a comprehensive dilated eye exam, clinical diagnosis, or medical judgment by a board-certified ophthalmologist or specialist.</p>
+            </div>
+            <p class="copyright">&copy; 2026 RetinaScan AI Screening. Licensed for clinical research purposes only.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+            const uploadPlaceholder = document.getElementById('upload-placeholder');
+            const previewContainer = document.getElementById('preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const btnRemoveImg = document.getElementById('btn-remove-img');
+            const btnAnalyze = document.getElementById('btn-analyze');
+            const btnSpinner = document.getElementById('btn-spinner');
+            const scannerLaser = document.getElementById('scanner-laser');
+            
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+            
+            const resultsPlaceholder = document.getElementById('results-placeholder');
+            const resultsContent = document.getElementById('results-content');
+            const resultsPanel = document.getElementById('results-panel');
+            const matchingSection = document.getElementById('matching-section');
+
+            // Results Panel Elements
+            const diagnosisLabel = document.getElementById('diagnosis-label');
+            const severityBadge = document.getElementById('severity-badge');
+            const severityText = document.getElementById('severity-text');
+            const confidencePercentage = document.getElementById('confidence-percentage');
+            const confidenceBar = document.getElementById('confidence-bar');
+            
+            // Matching Card Elements
+            const matchImgUpload = document.getElementById('match-img-upload');
+            const matchImgMatched = document.getElementById('match-img-matched');
+            const matchScoreText = document.getElementById('match-score-text');
+            const matchPredText = document.getElementById('match-pred-text');
+            
+            const probBarNormal = document.getElementById('prob-bar-normal');
+            const probNumNormal = document.getElementById('prob-num-normal');
+            const probBarMild = document.getElementById('prob-bar-mild');
+            const probNumMild = document.getElementById('prob-num-mild');
+            const probBarSevere = document.getElementById('prob-bar-severe');
+            const probNumSevere = document.getElementById('prob-num-severe');
+            
+            const clinicalDesc = document.getElementById('clinical-desc');
+            const suggestionsList = document.getElementById('suggestions-list');
+
+            let selectedFile = null;
+
+            // Trigger file dialog on click
+            uploadPlaceholder.addEventListener('click', () => fileInput.click());
+            
+            // Drag and drop handlers
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('drag-over');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('drag-over');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            function handleFileSelect(file) {
+                // Reset alert
+                hideError();
+
+                // Validate it is an image
+                if (!file.type.startsWith('image/')) {
+                    showError("Invalid file type. Please upload a retinal image file (PNG, JPG, WEBP, BMP).");
+                    return;
+                }
+
+                selectedFile = file;
+
+                // Load preview
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    uploadPlaceholder.classList.add('hidden');
+                    previewContainer.classList.remove('hidden');
+                    btnAnalyze.removeAttribute('disabled');
+                };
+            }
+
+            // Remove image
+            btnRemoveImg.addEventListener('click', (e) => {
+                e.stopPropagation();
+                resetUploadState();
+            });
+
+            function resetUploadState() {
+                selectedFile = null;
+                fileInput.value = '';
+                imagePreview.src = '';
+                previewContainer.classList.add('hidden');
+                uploadPlaceholder.classList.remove('hidden');
+                btnAnalyze.setAttribute('disabled', 'true');
+                scannerLaser.classList.add('hidden');
+                resultsPlaceholder.classList.remove('hidden');
+                resultsContent.classList.add('hidden');
+                if (matchingSection) matchingSection.classList.add('hidden');
+                hideError();
+            }
+
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorAlert.classList.remove('hidden');
+            }
+
+            function hideError() {
+                errorAlert.classList.add('hidden');
+            }
+
+            // Trigger prediction
+            btnAnalyze.addEventListener('click', async () => {
+                if (!selectedFile) return;
+
+                // Set loading UI states
+                btnAnalyze.setAttribute('disabled', 'true');
+                btnSpinner.classList.remove('hidden');
+                scannerLaser.classList.remove('hidden');
+                hideError();
+                
+                // Dim the image slightly while scanning
+                imagePreview.style.filter = 'brightness(0.65) contrast(1.1)';
+
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "An error occurred during image classification.");
+                    }
+
+                    // Render results
+                    displayResults(data);
+
+                } catch (err) {
+                    console.error(err);
+                    showError(err.message || "Failed to contact the backend prediction server.");
+                    // Reset analysis button state
+                    btnAnalyze.removeAttribute('disabled');
+                } finally {
+                    btnSpinner.classList.add('hidden');
+                    scannerLaser.classList.add('hidden');
+                    imagePreview.style.filter = 'none';
+                }
+            });
+
+            function displayResults(data) {
+                // Hide placeholder and show content
+                resultsPlaceholder.classList.add('hidden');
+                resultsContent.classList.remove('hidden');
+                if (matchingSection) matchingSection.classList.remove('hidden');
+
+                // Update Matching Card
+                // Show the YOLO simulated image for the preview if possible, otherwise use original
+                if (data.uploaded_yolo) {
+                    matchImgUpload.innerHTML = `<img src="${data.uploaded_yolo}" style="width: 100%; height: auto; max-height: 700px; border-radius: 6px; object-fit: contain;">`;
+                } else if (imagePreview.src) {
+                    matchImgUpload.innerHTML = `<img src="${imagePreview.src}" style="width: 100%; height: auto; max-height: 700px; border-radius: 6px; object-fit: contain;">`;
+                }
+                
+                // Show the matched reference image from the model's training dataset representing this classification
+                if (data.matched_image) {
+                    matchImgMatched.innerHTML = `<img src="${data.matched_image}" style="width: 100%; height: auto; max-height: 700px; border-radius: 6px; object-fit: contain;">`;
+                }
+
+                matchScoreText.textContent = `${data.confidence}%`;
+                matchPredText.textContent = data.label;
+
+                // Set diagnosis text and severity badge color
+                diagnosisLabel.textContent = data.label;
+                severityText.textContent = data.severity.toUpperCase();
+                severityBadge.style.backgroundColor = data.badge_color;
+                
+                // Set main confidence percentage & bar
+                confidencePercentage.textContent = `${data.confidence}%`;
+                confidenceBar.style.width = `${data.confidence}%`;
+                confidenceBar.style.backgroundColor = data.badge_color;
+
+                // Probability breakdown progress bars
+                probBarNormal.style.width = `${data.probabilities.Normal}%`;
+                probNumNormal.textContent = `${data.probabilities.Normal}%`;
+
+                probBarMild.style.width = `${data.probabilities["Mild DR"]}%`;
+                probNumMild.textContent = `${data.probabilities["Mild DR"]}%`;
+
+                probBarSevere.style.width = `${data.probabilities["Severe DR"]}%`;
+                probNumSevere.textContent = `${data.probabilities["Severe DR"]}%`;
+
+                // Description
+                clinicalDesc.textContent = data.description;
+
+                // Populating recommendations list
+                suggestionsList.innerHTML = '';
+                data.suggestions.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    suggestionsList.appendChild(li);
+                });
+
+                // Auto scroll to results panel on smaller screens
+                if (window.innerWidth < 1024) {
+                    resultsPanel.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
